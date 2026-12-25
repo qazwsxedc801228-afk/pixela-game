@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>像素解謎</title>
+<script async data-adbreak-test="on" crossorigin="anonymous"
+  src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6671996582917453"></script>
+<script>
+  window.adsbygoogle = window.adsbygoogle || [];
+  function adBreak(o) { adsbygoogle.push(o); }
+  function adConfig(o) { adsbygoogle.push(o); }
+  adConfig({ preloadAdBreaks: 'on', sound: 'off' });
+</script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #f6f4ef; color: #222; font-family: system-ui, "Noto Sans TC", sans-serif;
@@ -22,8 +30,6 @@
   canvas { display: block; width: 100%; touch-action: none; }
   #msg { min-height: 22px; text-align: center; font-size: 14px; }
   #result { margin-top: 10px; padding: 12px; background: #fff; border-radius: 12px; text-align: center; }
-  #ad { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: center;
-        align-items: center; gap: 12px; background: #222; color: #fff; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -34,6 +40,7 @@
     <p>列與欄旁的數字，代表該列或該欄「連續填色格」的長度。例如「3 1」是連 3 格、至少空 1 格、再 1 格。</p>
     <p>全部填對就過關，填錯 3 次就失敗。確定是空格的地方可以打叉做記號。</p>
     <div id="levels"></div>
+    <p><a href="privacy.html">隱私權政策</a></p>
   </section>
   <section id="play" hidden>
     <div class="bar">
@@ -61,11 +68,6 @@
     </div>
   </section>
 </main>
-<div id="ad" role="dialog" aria-label="模擬廣告" hidden>
-  <p>模擬廣告（之後換成真廣告）</p>
-  <p id="adText" role="status"></p>
-  <button id="adCancel">關閉（不領獎勵）</button>
-</div>
 <script src="core.js"></script>
 <script src="levels.js"></script>
 <script src="ui.js"></script>

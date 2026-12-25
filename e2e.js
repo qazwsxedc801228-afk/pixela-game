@@ -28,6 +28,13 @@ async function solve(page, i) {
   await page.addInitScript(() => {
     navigator.share = async data => { window.shared = data; };
   });
+  // 不連到 Google，用假的廣告介面模擬「看完廣告」
+  await page.route('**/pagead/**', route => route.abort());
+  await page.addInitScript(() => {
+    window.adsbygoogle = { push: o => {
+      if (o.type === 'reward') o.beforeReward(() => { o.adViewed(); o.adBreakDone(); });
+    } };
+  });
   await page.goto(url);
   let count = 0;
   const step = async (name, fn) => { await fn(); count++; console.log('通過', name); };
@@ -62,10 +69,6 @@ async function solve(page, i) {
     await page.tap('#hint');
     assert.strictEqual(await text(page, '#hint'), '看廣告換提示');
     await page.tap('#hint');
-    await page.tap('#adCancel');
-    assert.strictEqual(await text(page, '#hint'), '看廣告換提示');
-    await page.tap('#hint');
-    await page.locator('#ad').waitFor({ state: 'hidden', timeout: 8000 });
     assert.strictEqual(await text(page, '#hint'), '提示（1）');
   });
   await step('過關', async () => {
