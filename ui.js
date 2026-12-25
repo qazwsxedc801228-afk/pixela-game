@@ -58,8 +58,8 @@
     const playing = game.status === 'playing';
     $('title').textContent = `第 ${index + 1} 關`;
     $('lives').textContent = '♥'.repeat(game.lives) + '♡'.repeat(3 - game.lives);
-    $('hint').textContent = `提示（${game.hints}）`;
-    $('hint').disabled = !playing || !game.hints;
+    $('hint').textContent = game.hints ? `提示（${game.hints}）` : '看廣告換提示';
+    $('hint').disabled = !playing;
     $('shield').textContent = game.shieldOn ? '護盾啟用中' : `護盾（${game.shields}）`;
     $('shield').disabled = !playing || !game.shields;
     const justEnded = !playing && $('result').hidden;
@@ -210,7 +210,31 @@
   $('back').onclick = showHome;
   $('retry').onclick = () => start(index);
   $('next').onclick = () => start(index + 1);
-  $('hint').onclick = () => { if (game.useHint()) { $('msg').textContent = '已幫你填好 1 格'; update(); } };
+  // 模擬廣告：倒數完才給獎勵。接真廣告時只要替換 showAd
+  let adTimer = null;
+  function closeAd() {
+    clearInterval(adTimer);
+    $('ad').hidden = true;
+  }
+  function showAd(reward) {
+    let left = 5;
+    const tick = () => { $('adText').textContent = `${left} 秒後獲得提示`; };
+    tick();
+    $('ad').hidden = false;
+    adTimer = setInterval(() => {
+      if (--left > 0) return tick();
+      closeAd();
+      reward();
+    }, 1000);
+  }
+  $('adCancel').onclick = closeAd;
+  $('hint').onclick = () => {
+    if (game.hints) {
+      if (game.useHint()) { $('msg').textContent = '已幫你填好 1 格'; update(); }
+    } else showAd(() => {
+      if (game && game.addHint()) { $('msg').textContent = '獲得 1 次提示'; update(); }
+    });
+  };
   $('shield').onclick = () => { if (game.useShield()) { $('msg').textContent = '下一次填錯不扣命'; update(); } };
   $('share').onclick = async () => {
     const text = `我在「像素解謎」過了第 ${index + 1} 關 ${stars(game.stars)}`;

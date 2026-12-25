@@ -180,6 +180,12 @@
         cells[r][c] = want ? NOTE : UNKNOWN;
         return true;
       },
+      // 看完廣告的獎勵：補 1 次提示
+      addHint() {
+        if (status !== 'playing' || hints) return false;
+        hints = 1;
+        return true;
+      },
       useShield() {
         if (status !== 'playing' || !shields) return false;
         shields--;

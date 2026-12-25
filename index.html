@@ -22,6 +22,8 @@
   canvas { display: block; width: 100%; touch-action: none; }
   #msg { min-height: 22px; text-align: center; font-size: 14px; }
   #result { margin-top: 10px; padding: 12px; background: #fff; border-radius: 12px; text-align: center; }
+  #ad { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: center;
+        align-items: center; gap: 12px; background: #222; color: #fff; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -59,6 +61,11 @@
     </div>
   </section>
 </main>
+<div id="ad" role="dialog" aria-label="模擬廣告" hidden>
+  <p>模擬廣告（之後換成真廣告）</p>
+  <p id="adText" role="status"></p>
+  <button id="adCancel">關閉（不領獎勵）</button>
+</div>
 <script src="core.js"></script>
 <script src="levels.js"></script>
 <script src="ui.js"></script>

@@ -60,7 +60,13 @@ async function solve(page, i) {
   });
   await step('提示', async () => {
     await page.tap('#hint');
-    assert.ok(await page.locator('#hint').isDisabled());
+    assert.strictEqual(await text(page, '#hint'), '看廣告換提示');
+    await page.tap('#hint');
+    await page.tap('#adCancel');
+    assert.strictEqual(await text(page, '#hint'), '看廣告換提示');
+    await page.tap('#hint');
+    await page.locator('#ad').waitFor({ state: 'hidden', timeout: 8000 });
+    assert.strictEqual(await text(page, '#hint'), '提示（1）');
   });
   await step('過關', async () => {
     await solve(page, 0);
