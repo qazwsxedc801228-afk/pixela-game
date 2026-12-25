@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>像素解謎</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f4ef; color: #222; font-family: system-ui, "Noto Sans TC", sans-serif;
+         -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  main { max-width: 440px; margin: 0 auto; padding: 14px 12px 24px; }
+  h1 { font-size: 24px; margin: 4px 0 8px; text-align: center; }
+  p { margin: 6px 0; font-size: 14px; line-height: 1.6; }
+  button { font: inherit; border: 1px solid #c9c4b8; background: #fff; color: #222; border-radius: 10px; padding: 10px 6px; }
+  button:disabled { opacity: .4; }
+  button.on { background: #222; color: #fff; border-color: #222; }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .row > * { flex: 1; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  #levels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  #levels button { padding: 16px 6px; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  #msg { min-height: 22px; text-align: center; font-size: 14px; }
+  #result { margin-top: 10px; padding: 12px; background: #fff; border-radius: 12px; text-align: center; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="home">
+    <h1>像素解謎</h1>
+    <p>列與欄旁的數字，代表那一行「連續填色格」的長度。例如「3 1」是連 3 格、至少空 1 格、再 1 格。</p>
+    <p>全部填對就過關，填錯 3 次就失敗。確定是空格的地方可以打叉做記號。</p>
+    <div id="levels"></div>
+  </section>
+  <section id="play" hidden>
+    <div class="bar">
+      <button id="back">返回</button>
+      <strong id="title"></strong>
+      <span id="lives"></span>
+    </div>
+    <canvas id="board"></canvas>
+    <div id="msg" role="status"></div>
+    <div class="row">
+      <button id="modeFill" class="on">填色</button>
+      <button id="modeCross">打叉</button>
+    </div>
+    <div class="row">
+      <button id="hint">提示</button>
+      <button id="shield">護盾</button>
+    </div>
+    <div id="result" hidden>
+      <p id="resultText"></p>
+      <div class="row">
+        <button id="retry">重玩</button>
+        <button id="share">分享</button>
+        <button id="next">下一關</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="core.js"></script>
+<script src="levels.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
