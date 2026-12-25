@@ -113,7 +113,7 @@
     return { lineSolvable, solutions: ok ? count(first) : 0 };
   }
 
-  function createGame(level) {
+  function createGame(level, saved) {
     const n = level.art.length;
     const solution = level.art.map(row => [...row].map(ch => ch === '#' ? 1 : 0));
     const rowClues = solution.map(lineClue);
@@ -137,9 +137,20 @@
       autoCross();
       checkWin();
     }
+    // 接續上次的盤面；資料不符（例如關卡改過）就重新開始
+    const valid = saved && saved.lives > 0 && saved.lives <= LIVES &&
+      Array.isArray(saved.cells) && saved.cells.length === n &&
+      saved.cells.every((row, r) => Array.isArray(row) && row.length === n &&
+        row.every((v, c) => [UNKNOWN, FILLED, NOTE, LOCKED].includes(v) &&
+          (v !== FILLED || solution[r][c]) && (v !== LOCKED || !solution[r][c])));
+    if (valid) {
+      saved.cells.forEach((row, r) => row.forEach((v, c) => { cells[r][c] = v; }));
+      ({ lives, hints, shields, shieldOn } = saved);
+    }
     autoCross();
 
     return {
+      snapshot: () => ({ cells: cells.map(row => row.slice()), lives, hints, shields, shieldOn }),
       size: n,
       rowClues,
       colClues,

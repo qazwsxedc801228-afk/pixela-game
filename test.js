@@ -49,6 +49,14 @@ test('提示只能用 1 次，打叉可取消', () => {
   assert.strictEqual(g.cell(...at), Core.UNKNOWN);
 });
 
+test('盤面可儲存與接續', () => {
+  const a = Core.createGame(LEVELS[0]);
+  a.fill(...blanks(a)[0]);
+  const b = Core.createGame(LEVELS[0], a.snapshot());
+  assert.deepStrictEqual(b.snapshot(), a.snapshot());
+  assert.strictEqual(Core.createGame(LEVELS[0], { lives: 2, cells: [] }).lives, 3);
+});
+
 test('難度曲線（眼前最好）', () => {
   LEVELS.forEach((level, i) => {
     const [lo, hi] = i < 3 ? [0.9, 1] : i < 7 ? [0.6, 0.9] : [0.3, 0.7];

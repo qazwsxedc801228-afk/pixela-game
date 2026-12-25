@@ -44,10 +44,16 @@ async function solve(page, i) {
     assert.strictEqual(await text(page, '#lives'), '♥♥♥');
     assert.ok(await page.locator('#shield').isDisabled());
   });
+  await step('離開後接續盤面', async () => {
+    await page.reload();
+    await page.tap('[data-level="0"]');
+    assert.ok(await page.locator('#shield').isDisabled());
+  });
   await step('失敗與重玩', async () => {
     await page.tap('#back');
     await page.tap('[data-level="0"]');
-    for (const at of cellsOf(0, '.').slice(0, 3)) await tapCell(page, at);
+    // 第 1 格已被護盾鎖定，所以點 4 格
+    for (const at of cellsOf(0, '.').slice(0, 4)) await tapCell(page, at);
     assert.match(await text(page, '#resultText'), /失敗/);
     await page.tap('#retry');
     assert.strictEqual(await text(page, '#lives'), '♥♥♥');

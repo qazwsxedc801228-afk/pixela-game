@@ -4,12 +4,17 @@
   const $ = id => document.getElementById(id);
   const canvas = $('board'), ctx = canvas.getContext('2d');
   const KEY = 'pixel-puzzle-v1';
-  let game = null, index = 0, mode = 'fill', drag = null, layout = null;
+  let game = null, index = 0, mode = 'fill', drag = null, layout = null, active = null;
 
   // 進度：best[i] 為第 i 關最佳星等；儲存失敗時只保留在記憶體
   let best = {};
   try { best = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {} };
+  // 未完成的盤面
+  const BOARD_KEY = KEY + '-boards';
+  let boards = {};
+  try { boards = JSON.parse(localStorage.getItem(BOARD_KEY)) || {}; } catch (e) {}
+  const saveBoards = () => { try { localStorage.setItem(BOARD_KEY, JSON.stringify(boards)); } catch (e) {} };
   const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
   function showHome() {
@@ -23,7 +28,7 @@
       const open = i === 0 || best[i - 1];
       b.disabled = !open;
       // 過關前不顯示圖案名稱，保留驚喜
-      b.textContent = `第 ${i + 1} 關 ${best[i] ? level.name + ' ' + stars(best[i]) : open ? '' : '未解鎖'}`;
+      b.textContent = `第 ${i + 1} 關 ${best[i] ? level.name + ' ' + stars(best[i]) : open ? '' : '未解鎖'}${boards[i] ? '（進行中）' : ''}`;
       b.dataset.level = i;
       b.onclick = () => start(i);
       box.appendChild(b);
@@ -32,7 +37,7 @@
 
   function start(i) {
     index = i;
-    game = Core.createGame(LEVELS[i]);
+    game = Core.createGame(LEVELS[i], boards[i]);
     drag = null;
     $('home').hidden = true;
     $('play').hidden = false;
@@ -57,7 +62,10 @@
     $('hint').disabled = !playing || !game.hints;
     $('shield').textContent = game.shieldOn ? '護盾啟用中' : `護盾（${game.shields}）`;
     $('shield').disabled = !playing || !game.shields;
+    const justEnded = !playing && $('result').hidden;
     $('result').hidden = playing;
+    if (playing) boards[index] = game.snapshot(); else delete boards[index];
+    saveBoards();
     if (!playing) {
       const won = game.status === 'won';
       $('resultText').textContent = won
@@ -68,6 +76,7 @@
       if (won && !(best[index] >= game.stars)) { best[index] = game.stars; save(); }
     }
     draw();
+    if (justEnded) $('result').scrollIntoView({ block: 'nearest' });
   }
 
   function resize() {
@@ -110,6 +119,12 @@
       ctx.fillStyle = colDone ? '#b5b0a5' : '#222';
       game.colClues[k].slice().reverse().forEach((v, i) =>
         ctx.fillText(v, left + k * cell + cell / 2, top - 12 - i * 16));
+    }
+    // 按住時標示目前的列與欄
+    if (active && !won) {
+      ctx.fillStyle = 'rgba(59,130,246,.14)';
+      ctx.fillRect(0, top + active[0] * cell, left + n * cell, cell);
+      ctx.fillRect(left + active[1] * cell, 0, cell, top + n * cell);
     }
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
       const v = game.cell(r, c), x = left + c * cell, y = top + r * cell;
@@ -159,7 +174,9 @@
     canvas.setPointerCapture(e.pointerId);
     drag = { id: e.pointerId, mode, start: at, axis: null, done: new Set([at.join()]),
              value: game.cell(...at) !== Core.NOTE };
+    active = at;
     act(...at);
+    draw();
   });
   canvas.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -172,6 +189,8 @@
       drag.axis = Math.abs(c - sc) >= Math.abs(r - sr) ? 'row' : 'col';
     }
     if (drag.axis === 'row') r = sr; else c = sc;
+    active = [r, c];
+    draw();
     // 手指移動快時，補上中間跳過的格子
     const from = drag.axis === 'row' ? sc : sr, to = drag.axis === 'row' ? c : r;
     const step = Math.sign(to - from);
@@ -182,7 +201,7 @@
       act(...cell);
     }
   });
-  const end = () => { drag = null; };
+  const end = () => { drag = null; active = null; draw(); };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
 
